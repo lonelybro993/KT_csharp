@@ -1,0 +1,222 @@
+namespace ConsoleApp10
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+
+            
+            List<Vehicle> garage = new List<Vehicle>
+            {
+                new Car("Toyota", "Camry", 2022, 4),
+                new Car("Lada", "Niva", 2020, 3),
+                new Motorcycle("Yamaha", "MT-07", 2023, false),
+                new Motorcycle("Урал", "Сити", 2021, true)
+            };
+
+            Console.WriteLine(" Проверка автопарка (Полиморфизм Vehicle) \n");
+
+            foreach (Vehicle vehicle in garage)
+            {
+                
+                Console.WriteLine(vehicle.GetInfo());
+
+                vehicle.StartEngine();
+
+                Console.WriteLine(new string('-', 50));
+
+            }
+
+            
+            Console.WriteLine("\n Тест-драйв (Полиморфизм IDrivable) \n");
+
+            foreach (Vehicle vehicle in garage)
+            {
+
+
+                if (vehicle is IDrivable drivableVehicle)
+                {
+
+
+                    drivableVehicle.Drive();
+
+                }
+
+
+            }
+
+          
+
+            Console.WriteLine("\n Проверка инкапсуляции \n");
+            Car myCar = new Car("BMW", "X5", 2021, 5);
+            
+            myCar.Year = 2024;       
+            Console.WriteLine($"Обновлённый год выпуска через свойство: {myCar.Year}");
+
+
+
+
+        }
+    }
+
+    
+    public interface IDrivable
+    {
+        void Drive();
+    }
+
+   
+    public abstract class Vehicle
+    {
+       
+        protected string brand;
+
+        protected string model;
+
+        protected int year;
+
+
+        
+
+        public string Brand
+        {
+            get => brand;
+
+            set => brand = value;
+        }
+
+        public string Model
+        {
+
+            get => model;
+
+            set => model = value;
+        }
+
+        public int Year
+        {
+
+            get => year;
+
+            set
+            {
+
+                if (value > 1885 && value <= 2027)
+                    year = value;
+                else
+                    throw new ArgumentException("Некорректный год выпуска.");
+
+            }
+
+        }
+
+       
+        protected Vehicle(string brand, string model, int year)
+        {
+
+            Brand = brand;
+
+            Model = model;
+
+            Year = year;
+        }
+
+       
+        public abstract void StartEngine();
+
+        
+        public virtual string GetInfo()
+        {
+            return $"Транспортное средство: {Brand} {Model} ({Year} г.в.)";
+        }
+    }
+
+    
+    public class Car : Vehicle, IDrivable
+
+    {
+
+        private int numberOfDoors;
+
+        public int NumberOfDoors
+        {
+
+            get => numberOfDoors;
+
+            set => numberOfDoors = value > 0 ? value : 4;
+
+        }
+
+        
+
+
+        public Car(string brand, string model, int year, int numberOfDoors)
+            : base(brand, model, year)
+        {
+
+            NumberOfDoors = numberOfDoors;
+
+        }
+
+        public override void StartEngine()
+        {
+
+            Console.WriteLine($"[{Brand} {Model}]: Двигатель автомобиля заведён. Мягкий рокот мотора.");
+
+        }
+
+        public override string GetInfo()
+        {
+            
+
+            return $"{base.GetInfo()}, Тип: Легковой автомобиль, Количество дверей: {NumberOfDoors}";
+
+        }
+
+        public void Drive()
+        {
+
+            Console.WriteLine($"Автомобиль {Brand} {Model} едет по трассе на четырёх колёсах.");
+
+        }
+    }
+
+    
+
+    public class Motorcycle : Vehicle, IDrivable
+    {
+        private bool hasSidecar;
+
+        public bool HasSidecar
+        {
+            get => hasSidecar;
+
+            set => hasSidecar = value;
+        }
+
+        public Motorcycle(string brand, string model, int year, bool hasSidecar)
+            : base(brand, model, year)
+        {
+
+            HasSidecar = hasSidecar;
+
+
+        }
+
+        public override void StartEngine()
+        {
+            Console.WriteLine($"[{Brand} {Model}]: Двигатель  заведён");
+        }
+
+        public override string GetInfo()
+        {
+            string sidecarInfo = HasSidecar ? "есть" : "нет";
+            return $"{base.GetInfo()}, Тип: Мотоцикл,  Коляска: {sidecarInfo}";
+        }
+
+        public void Drive()
+        {
+            string style = HasSidecar ? "уверенно катит" : "манёвренно лавирует";
+            Console.WriteLine($"Мотоцикл {Brand} {Model} {style}.");
+        }
+    }
