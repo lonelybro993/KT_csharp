@@ -1,0 +1,99 @@
+namespace ConsoleApp8
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            int x = 5;
+            int y = 10;
+
+
+
+            Console.WriteLine($"Исходные значения: x = {x}, y = {y}");
+
+            
+
+            SwapWithoutRef(x, y);
+            Console.WriteLine($"После SwapWithoutRef: x = {x}, y = {y}\n");
+
+            
+            SwapWithRef(ref x, ref y);
+            Console.WriteLine($"После SwapWithRef: x = {x}, y = {y}");
+
+
+
+
+
+
+
+
+            Person person = new Person("Алексей", 25);
+            Console.WriteLine($"Создан объект: {person.Name}, {person.Age} лет");
+
+            
+
+
+            ResetPersonWithoutRef(person);
+            Console.WriteLine($"После ResetPersonWithoutRef: {(person == null ? "null" : person.Name)}");
+ 
+            
+            ResetPersonWithRef(ref person);
+            Console.WriteLine($"После ResetPersonWithRef: {(person == null ? "null" : person.Name)}");
+
+
+        }
+        //  зд1
+        static void SwapWithoutRef(int a, int b)
+        {
+
+            int temp = a;
+            a = b;
+            b = temp;
+            Console.WriteLine($"Внутри SwapWithoutRef: a = {a}, b = {b}");
+
+        }
+
+        static void SwapWithRef(ref int a, ref int b)
+        {
+
+            int temp = a;
+            a = b;
+            b = temp;
+            Console.WriteLine($"Внутри SwapWithRef: a = {a}, b = {b}");
+
+        }
+
+       static void ResetPersonWithoutRef(Person p)
+        {
+            
+            p = null;
+        }
+
+        static void ResetPersonWithRef(ref Person p)
+        {
+            
+            p = null;
+        }
+
+
+
+
+    }
+
+
+    class Person
+    {
+        public string Name { get; set; }
+        public int Age { get; set; }
+
+        public Person(string name, int age)
+        {
+            Name = name;
+            Age = age;
+        }
+    }
+
+
+
+
+}
