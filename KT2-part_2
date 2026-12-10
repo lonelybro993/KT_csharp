@@ -1,0 +1,58 @@
+namespace ConsoleApp8
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            // Создание объектов с использованием разных конструкторов
+            Book book1 = new Book();
+            Book book2 = new Book("fdf", "Михаил ", 1967);
+            Book book3 = new Book("Современное программирование на C#", "Иван ");
+
+            // Вывод информации о каждой книге
+            book1.DisplayInfo();
+            book2.DisplayInfo();
+            book3.DisplayInfo();
+        }
+    }
+
+
+
+
+
+
+    public class Book
+    {
+
+        public string Title { get; set; }
+        public string Author { get; set; }
+        public int Year { get; set; }
+
+
+        public Book()
+        {
+            Title = "Неизвестное название";
+            Author = "Неизвестный автор";
+            Year = 0;
+        }
+
+
+        public Book(string title, string author, int year)
+        {
+            Title = title;
+            Author = author;
+            Year = year;
+        }
+
+
+        public Book(string title, string author) : this(title, author, 2024)
+        {
+        }
+
+
+        public void DisplayInfo()
+        {
+            Console.WriteLine($"Книга: {Title}, Автор: {Author}, Год издания: {Year}");
+        }
+    }
+}
