@@ -1,0 +1,129 @@
+namespace ConsoleApp8
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Student regularStudent = new Student("Иван Иванов", 4.2, "qwerty123");
+            AdvancedStudent advStudent = new AdvancedStudent("Анна Смирнова", 4.6, "pass999", "Искусственный интеллект");
+
+           
+            Console.WriteLine(" Информация о студентах  ");
+            regularStudent.PrintInfo();
+            advStudent.PrintInfo();
+
+            Console.WriteLine("\n Работа наследника ");
+            advStudent.PublishPaper();
+
+            
+            StudentManager manager = new StudentManager();
+            manager.ProcessStudent(regularStudent);
+
+            
+            Console.WriteLine("\n Проверка ограничений доступа ");
+            Console.WriteLine("Попытка вызвать private/protected .");
+        }
+    }
+    
+    
+    public class Student
+    {
+        
+        private string _password; // только в этом классе
+
+        
+        protected double AverageGrade;// у  наследников есть доступ
+
+        
+        internal string UniversityCode = "vvsu";// только в свборке
+
+        
+        public string Name // откуда угодно
+        { get; set; }
+
+        
+        protected internal int CreditsEarned
+        { get; set; }
+
+        public Student(string name, double averageGrade, string password)
+        {
+            Name = name;
+            AverageGrade = averageGrade;
+            _password = password;
+            CreditsEarned = 30;
+        }
+
+        
+        public virtual void PrintInfo()
+        {
+            Console.WriteLine($"Студент: {Name}, Средний балл: {AverageGrade}, Кредиты: {CreditsEarned}");
+        }
+
+        
+        private void ResetPassword()
+        {
+            _password = "default_password";
+        }
+
+       
+        protected void UpdateGrade(double bonus)
+        {
+            AverageGrade += bonus;
+            if (AverageGrade > 5.0) AverageGrade = 5.0;
+        }
+
+        
+        internal void ChangeUniversityCode(string newCode)
+        {
+            UniversityCode = newCode;
+        }
+    }
+
+    
+    public class AdvancedStudent : Student
+    {
+        public string ResearchTopic { get; set; }
+
+        public AdvancedStudent(string name, double averageGrade, string password, string topic)
+            : base(name, averageGrade, password)
+        {
+            ResearchTopic = topic;
+        }
+
+        
+        public void PublishPaper()
+        {
+            Console.WriteLine($"{Name} опубликовал статью по теме «{ResearchTopic}».");
+
+            
+            UpdateGrade(0.3);
+            CreditsEarned += 10; 
+            Console.WriteLine($"Новый средний балл после публикации: {AverageGrade}");
+        }
+
+       
+        public override void PrintInfo()
+        {
+            base.PrintInfo();
+            Console.WriteLine($" -> Тема исследования: {ResearchTopic} (Код ВУЗа: {UniversityCode})");
+        }
+    }
+
+    
+    public class StudentManager
+    {
+        public void ProcessStudent(Student student)
+        {
+            Console.WriteLine($"\n[Менеджер обрабатывает студента {student.Name}]");
+
+            
+            Console.WriteLine($"Текущий код университета : {student.UniversityCode}");
+            student.ChangeUniversityCode("VVSU-NEW-2026");
+            Console.WriteLine($"Обновленный код университета: {student.UniversityCode}");
+
+            
+            student.CreditsEarned += 5;
+            Console.WriteLine($"Начислены бонусные кредиты . Всего: {student.CreditsEarned}");
+        }
+    }
+}
