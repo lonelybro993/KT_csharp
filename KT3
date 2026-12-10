@@ -1,0 +1,229 @@
+ class Program
+    {
+        static void Main(string[] args)
+        {
+            
+            var movies = new List<Movie>
+            {
+
+                new Movie("Интерстеллар", 169),
+                new Movie("Начало", 148),
+                new Movie("Матрица", 136)
+
+
+
+            };
+
+
+
+            var hall = new CinemaHall(10);
+            var bookingService = new BookingService(movies, hall);
+
+            
+
+
+            hall.GetSeat(3).Reserve();
+
+           
+            Console.WriteLine("Доступные фильмы:");
+            for (int i = 0; i < movies.Count; i++)
+            {
+                Console.WriteLine($"{i + 1}. {movies[i]}");
+            }
+
+
+
+
+            
+            hall.DisplaySeatsStatus();
+
+            
+
+
+            try
+            {
+                Console.Write("\nВведите номер фильма: ");
+                int movieChoice = int.Parse(Console.ReadLine() ?? "0") - 1;
+                bookingService.SelectMovie(movieChoice);
+
+                Console.Write("Введите номер места (1-10): ");
+                int seatChoice = int.Parse(Console.ReadLine() ?? "0");
+                bookingService.SelectSeat(seatChoice);
+
+                
+                bookingService.Book();
+            }
+            catch (FormatException)
+            {
+
+
+                Console.WriteLine("\nОшибка ввода: необходимо ввести целое число.");
+            }
+            catch (Exception ex)
+            {
+                
+
+
+                Console.WriteLine($"\nОшибка бронирования: {ex.Message}");
+            }
+
+            
+            hall.DisplaySeatsStatus();
+        }
+    }
+
+
+
+
+
+
+    
+    public class Movie
+    {
+        public string Title { get; }
+        public int DurationMinutes { get; }
+
+        public Movie(string title, int durationMinutes)
+        {
+
+            Title = title;
+
+            DurationMinutes = durationMinutes;
+        }
+
+        public override string ToString() => $"«{Title}» ({DurationMinutes} мин.)";
+    }
+
+   
+    public class Seat
+    {
+        public int Number { get; }
+        public bool IsReserved { get; private set; }
+
+        public Seat(int number)
+        {
+
+            Number = number;
+
+            IsReserved = false;
+        }
+
+        
+        public void Reserve()
+        {
+            if (IsReserved)
+            {
+
+                throw new InvalidOperationException($"Место №{Number} уже занято!");
+            }
+
+            IsReserved = true;
+        }
+    }
+
+    
+    public class CinemaHall
+    {
+        private readonly List<Seat> _seats;
+
+        public CinemaHall(int seatsCount)
+        {
+            _seats = new List<Seat>();
+            for (int i = 1; i <= seatsCount; i++)
+            {
+
+                _seats.Add(new Seat(i));
+
+            }
+        }
+
+        public Seat GetSeat(int number)
+        {
+
+
+            return _seats.FirstOrDefault(s => s.Number == number);
+
+        }
+
+        public void DisplaySeatsStatus()
+        {
+            Console.WriteLine("\n Схема зала ");
+            foreach (var seat in _seats)
+            {
+
+                string status = seat.IsReserved ? "[X] Занято" : "[ ] Свободно";
+
+                Console.WriteLine($"Место {seat.Number,2}: {status}");
+
+
+            }
+            Console.WriteLine("------------------");
+        }
+    }
+
+    
+    public class BookingService
+    {
+        private readonly List<Movie> _movies;
+
+        private readonly CinemaHall _hall;
+
+        private Movie _selectedMovie;
+
+        private Seat _selectedSeat;
+
+        public BookingService(List<Movie> movies, CinemaHall hall)
+        {
+            _movies = movies;
+            _hall = hall;
+        }
+
+        public void SelectMovie(int movieIndex)
+        {
+            if (movieIndex < 0 || movieIndex >= _movies.Count)
+            {
+
+                throw new ArgumentOutOfRangeException(nameof(movieIndex), "Некорректный номер фильма.");
+
+            }
+
+
+
+            _selectedMovie = _movies[movieIndex];
+
+        }
+
+        public void SelectSeat(int seatNumber)
+        {
+
+            var seat = _hall.GetSeat(seatNumber);
+
+            if (seat == null)
+            {
+                throw new ArgumentException($"Места с номером {seatNumber} не существует.");
+
+            }
+
+            _selectedSeat = seat;
+        }
+
+        public void Book()
+        {
+
+            if (_selectedMovie == null)
+                throw new InvalidOperationException("Сначала выберите фильм.");
+
+
+            if (_selectedSeat == null)
+                throw new InvalidOperationException("Сначала выберите место.");
+
+            
+            _selectedSeat.Reserve();
+
+            Console.WriteLine($"\nУспешно! Вы забронировали место №{_selectedSeat.Number} на фильм {_selectedMovie}.");
+        }
+    }
+
+    
+    
+}
